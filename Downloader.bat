@@ -1,7 +1,7 @@
 <# :
 @echo off
 chcp 65001 >nul
-title YouTube Media Downloader v5.5
+title YouTube Media Downloader v5.6
 mode con: cols=76 lines=30
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ([System.IO.File]::ReadAllText('%~f0'))" || pause
@@ -9,7 +9,7 @@ exit /b
 #>
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$Host.UI.RawUI.WindowTitle = "YouTube Media Downloader v5.5"
+$Host.UI.RawUI.WindowTitle = "YouTube Media Downloader v5.6"
 
 $esc      = [char]27
 $pink     = "$esc[38;2;255;183;197m"
@@ -33,6 +33,19 @@ $arr = [char]0x25B8
 $line68 = ([string]$hz) * 68
 $line26 = ([string]$hz) * 26
 
+# Auto-create a Desktop shortcut with a custom icon on first run
+$batPath = (Get-Location).Path + "\Downloader.bat"
+$lnkPath = [Environment]::GetFolderPath("Desktop") + "\YouTube Downloader.lnk"
+if ((Test-Path $batPath) -and (-not (Test-Path $lnkPath))) {
+    $ws = New-Object -ComObject WScript.Shell
+    $sc = $ws.CreateShortcut($lnkPath)
+    $sc.TargetPath = $batPath
+    $sc.WorkingDirectory = (Get-Location).Path
+    $sc.IconLocation = "imageres.dll,103"
+    $sc.Save()
+}
+
+# One-time fast auto-install (yt-dlp package automatically includes FFmpeg & Deno)
 if (-not (Get-Command yt-dlp -ErrorAction SilentlyContinue)) {
     Write-Host "`n  $pink$f1$white First-time setup: Installing yt-dlp & FFmpeg (only happens once)... $pink$f1$rst`n"
     winget install --id yt-dlp.yt-dlp -e --accept-package-agreements --accept-source-agreements
